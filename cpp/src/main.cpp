@@ -4,16 +4,45 @@
 #include "system_info.hpp"
 
 #include <iostream>
+#include <string>
 
-int main() {
+int main(int argc, char* argv[]) {
     SystemInfo system;
 
-    std::cout << "PSMulti C++ Core v1.25\n";
-    std::cout << "Platform: " << system.getPlatform() << "\n";
-    std::cout << "Architecture: "
-              << system.getArchitecture() << "\n";
+    if (argc < 2) {
+        std::cout << "PSMulti C++ Core v1.25\n";
+        std::cout << "Platform: " << system.getPlatform() << "\n";
+        std::cout << "Architecture: "
+                  << system.getArchitecture() << "\n";
+        return 0;
+    }
 
-    std::cout << "C++ Core initialized.\n";
+    std::string command = argv[1];
 
-    return 0;
+    if (command == "info") {
+        std::cout << "PSMulti C++ Core v1.25\n";
+        std::cout << system.getPlatform() << "\n";
+        std::cout << system.getArchitecture() << "\n";
+        return 0;
+    }
+
+    if (command == "scan" && argc >= 3) {
+        GameScanner scanner;
+
+        auto games = scanner.scan(argv[2]);
+
+        std::cout << "Found " << games.size()
+                  << " files\n";
+
+        for (const auto& game : games) {
+            std::cout << game.name << "|"
+                      << game.extension << "|"
+                      << game.size << "\n";
+        }
+
+        return 0;
+    }
+
+    std::cerr << "Unknown command\n";
+    return 1;
 }
