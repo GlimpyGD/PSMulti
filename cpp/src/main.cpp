@@ -1,48 +1,93 @@
 
-#include "game_scanner.hpp"
-#include "file_manager.hpp"
-#include "system_info.hpp"
+from flask import Flask, render_template, jsonify
 
-#include <iostream>
-#include <string>
+from config.settings import APP_NAME, APP_VERSION
+from config.console_config import CONSOLES
 
-int main(int argc, char* argv[]) {
-    SystemInfo system;
+from core.game_library import load_library
+from core.emulator_detector import detect_emulators
+from core.system_monitor import get_system_info
+from core.native_bridge import get_native_info
 
-    if (argc < 2) {
-        std::cout << "PSMulti C++ Core v1.25\n";
-        std::cout << "Platform: " << system.getPlatform() << "\n";
-        std::cout << "Architecture: "
-                  << system.getArchitecture() << "\n";
-        return 0;
-    }
+app = Flask(
+    __name__,
+    template_folder="interface",
+    static_folder="static"
+)
 
-    std::string command = argv[1];
 
-    if (command == "info") {
-        std::cout << "PSMulti C++ Core v1.25\n";
-        std::cout << system.getPlatform() << "\n";
-        std::cout << system.getArchitecture() << "\n";
-        return 0;
-    }
+@app.route("/")
+def home():
+    return render_template("index.html")
 
-    if (command == "scan" && argc >= 3) {
-        GameScanner scanner;
 
-        auto games = scanner.scan(argv[2]);
+@app.route("/api/status")
+def status():
+    return jsonify({
+        "name": APP_NAME,
+        "version": APP_VERSION,
+        "status": "online",
+        "console_count": len(CONSOLES),
+        "native_engine": "PSMulti C++ Core"
+    })
 
-        std::cout << "Found " << games.size()
-                  << " files\n";
 
-        for (const auto& game : games) {
-            std::cout << game.name << "|"
-                      << game.extension << "|"
-                      << game.size << "\n";
-        }
+@app.route("/api/consoles")
+def consoles():
+    return jsonify(CONSOLES)
 
-        return 0;
-    }
 
-    std::cerr << "Unknown command\n";
-    return 1;
-}
+@app.route("/api/library")
+def library():
+    games = load_library()
+
+    return jsonify({
+        "games": games,
+        "total": len(games)
+    })
+
+
+@app.route("/api/emulators")
+def emulators():
+    return jsonify(detect_emulators())
+
+
+@app.route("/api/system")
+def system():
+    return jsonify(get_system_info())
+
+
+@app.route("/api/native")
+def native_status():
+    return jsonify(get_native_info())
+
+
+@app.route("/api/health")
+def health():
+    return jsonify({
+        "status": "healthy",
+        "application": APP_NAME,
+        "version": APP_VERSION
+    })
+
+
+@app.errorhandler(404)
+def not_found(error):
+    return jsonify({
+        "error": "Endpoint not found"
+    }), 404
+
+
+@app.errorhandler(500)
+def server_error(error):
+    return jsonify({
+        "error": "Internal server error"
+    }), 500
+
+
+if __name__ == "__main__":
+    app.run(
+        host="127.0.0.1",
+        port=5000,
+        debug=False
+    )
