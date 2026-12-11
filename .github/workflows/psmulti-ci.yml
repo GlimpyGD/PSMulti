@@ -1,23 +1,68 @@
 
-#ifndef PSMULTI_GAME_SCANNER_HPP
-#define PSMULTI_GAME_SCANNER_HPP
+name: PSMulti Build and Quality
 
-#include <cstdint>
-#include <string>
-#include <vector>
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
 
-struct GameFile {
-    std::string name;
-    std::string path;
-    std::string extension;
-    std::uintmax_t size = 0;
-};
+permissions:
+  contents: read
 
-class GameScanner {
-public:
-    std::vector<GameFile> scan(
-        const std::string& directory
-    );
-};
+jobs:
+  python-validation:
+    name: Python Validation
+    runs-on: ubuntu-latest
 
-#endif
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install Flask
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install Flask
+
+      - name: Check Python syntax
+        run: python -m compileall -q app.py
+
+      - name: Check Python imports
+        run: |
+          python -c "import app; print('Python validation passed')"
+
+  cpp-build:
+    name: C++ Core Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install C++ tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake g++
+
+      - name: Configure CMake
+        run: cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build C++ engine
+        run: cmake --build cpp/build --parallel 2 --verbose
+
+  project-summary:
+    name: Project Validation Summary
+    runs-on: ubuntu-latest
+    needs:
+      - python-validation
+      - cpp-build
+
+    steps:
+      - name: Validation successful
+        run: echo "All PSMulti checks passed!"
