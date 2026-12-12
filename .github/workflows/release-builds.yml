@@ -1,3 +1,4 @@
+
 name: PSMulti Platform Builds
 
 on:
@@ -34,17 +35,6 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Cache Buildozer & Gradle
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.buildozer
-            ~/.gradle
-            platforms/android/.buildozer
-          key: buildozer-${{ runner.os }}-${{ hashFiles('platforms/android/buildozer.spec') }}
-          restore-keys: |
-            buildozer-${{ runner.os }}-
-
       - name: Install Linux dependencies
         run: |
           sudo apt-get update
@@ -55,13 +45,12 @@ jobs:
             autopoint gettext \
             libtool pkg-config \
             zlib1g-dev \
-            libncurses-dev \
+            libncurses5-dev \
+            libncursesw5-dev \
             libtinfo6 \
             cmake \
             libffi-dev \
-            libssl-dev \
-            lbzip2 \
-            patch
+            libssl-dev
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
@@ -75,21 +64,25 @@ jobs:
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-          echo "ANDROID_HOME=$ANDROID_HOME"
           sdkmanager --list_installed
 
-      - name: Configure Buildozer SDK path
+      - name: Configure Android SDK
         run: |
-          mkdir -p "$ANDROID_HOME/tools/bin"
+          echo "ANDROID_HOME=$ANDROID_HOME"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME"
+          echo "ANDROIDSDK=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROIDNDK=$ANDROID_HOME/ndk" >> "$GITHUB_ENV"
 
-          ln -sf \
-            "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
-            "$ANDROID_HOME/tools/bin/sdkmanager"
+          echo "Checking AIDL..."
 
-          echo "APP_ANDROID_SDK_PATH=$ANDROID_HOME" >> "$GITHUB_ENV"
+          AIDL="$ANDROID_HOME/build-tools/35.0.0/aidl"
 
-          test -x "$ANDROID_HOME/build-tools/35.0.0/aidl"
-          "$ANDROID_HOME/build-tools/35.0.0/aidl" --version
+          if [ ! -x "$AIDL" ]; then
+            echo "ERROR: AIDL executable not found!"
+            exit 1
+          fi
+
+          "$AIDL" --version
 
       - name: Install Buildozer
         run: |
@@ -98,8 +91,11 @@ jobs:
 
       - name: Build Android APK
         working-directory: platforms/android
+        env:
+          ANDROID_HOME: ${{ env.ANDROID_HOME }}
+          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
-          yes | buildozer -v android debug
+          buildozer -v android debug
 
       - name: Upload Android APK
         uses: actions/upload-artifact@v4
@@ -120,13 +116,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: "pip"
-          cache-dependency-path: "requirements-desktop.txt"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements-desktop.txt pyinstaller
+          python -m pip install -r requirements-desktop.txt
 
       - name: Build Windows application
         run: |
