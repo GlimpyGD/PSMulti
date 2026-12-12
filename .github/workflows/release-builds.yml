@@ -174,3 +174,4 @@ jobs:
           files: |
             release/android/*.apk
             release/windows/*.zip
+
