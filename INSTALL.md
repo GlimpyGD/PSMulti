@@ -1,76 +1,72 @@
 
 # PSMulti Installation Guide
 
-PSMulti supports 5 platforms
+Welcome to PSMulti!
 
-## 1. Android APK
+## Android
 
-Requirements:
-- Linux build environment
-- Python 3
-- Buildozer
+1. Download `PSMulti.apk` from GitHub Releases.
+2. Open the downloaded APK.
+3. Allow installation from that source if Android asks.
+4. Tap Install.
+5. Open PSMulti.
 
-Install Buildozer:
+## Windows
 
-python3 -m pip install buildozer
+1. Download `PSMulti-Windows.zip`.
+2. Extract the ZIP.
+3. Open the PSMulti folder.
+4. Run `PSMulti.exe`.
 
-Build from the Android platform folder:
+## Linux
 
-cd platforms/android
-buildozer android debug
+Build:
 
-The APK is normally made in the bin/ directory.
-
-## 2. Windows EXE
-
-Open PowerShell in the repository root:
-
-.\platforms\windows\build.ps1
-
-Output:
-
-dist\PSMulti\PSMulti.exe
-
-## 3. Linux
-
-From the repository root:
-
+```bash
 chmod +x platforms/linux/build.sh
 ./platforms/linux/build.sh
+```
 
-Output:
+Run the application from:
 
+```text
 dist/PSMulti/
+```
 
-## 4. macOS (aka Apple devices)
+## macOS
 
-From the repository root:
+Build:
 
+```bash
 chmod +x platforms/macos/build.sh
 ./platforms/macos/build.sh
+```
 
-Output:
+Open the generated application from:
 
+```text
 dist/
+```
 
-## 5. iOS
+## iOS
 
-Follow:
+See:
 
-platforms/ios/BUILD.md
+`platforms/ios/BUILD.md`
 
-Requirements:
-- macOS
-- Xcode
-- Apple development signing setup
+Requires macOS and Xcode.
 
-## Important information
+## Important
 
-These build scripts package the current PSMulti interface.
+- PSMulti does not include commercial games.
+- Users must provide their own legally obtained game files.
+- Emulator compatibility depends on the platform.
+- BIOS and firmware files are not included.
+- Some features are still under development.
 
-They do not yet install or provide console emulators,
-commercial game files, BIOS files, or firmware.
+## Support
 
-Each platform requires its own compatible build!!!
+Project: PSMulti
 
-This is still on Beta Version. Commands may not work as expected (I THINK)
+Repository:
+https://github.com/GlimpyGD/PSMulti
