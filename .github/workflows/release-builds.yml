@@ -18,17 +18,22 @@ jobs:
 
   android-build:
     name: Android APK Build
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install Java
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
       - name: Install system dependencies
         run: |
@@ -41,15 +46,9 @@ jobs:
             zlib1g-dev \
             libncurses5-dev \
             libncursesw5-dev \
-            libtinfo5 \
             cmake \
             libffi-dev \
             libssl-dev
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
 
       - name: Install Buildozer
         run: |
@@ -109,7 +108,7 @@ jobs:
 
   release:
     name: Publish PSMulti Release
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     needs:
       - android-build
